@@ -16,24 +16,28 @@ import Link from "next/link";
 
 const menuItems = [
   {
+    id: "dashboard",
     href: "/dashboard",
     icon: Home,
     label: "Dashboard",
     disabled: false,
   },
   {
+    id: "referrals",
     href: "/dashboard",
     icon: FileText,
     label: "Referrals",
     disabled: false,
   },
   {
+    id: "analytics",
     href: "#",
     icon: BarChart,
     label: "Analytics",
     disabled: true,
   },
   {
+    id: "settings",
     href: "#",
     icon: Settings,
     label: "Settings",
@@ -46,11 +50,11 @@ export function MainNav() {
 
   return (
     <SidebarMenu>
-      {menuItems.map(({ href, icon: Icon, label, disabled }) => (
-        <SidebarMenuItem key={label}>
+      {menuItems.map(({ id, href, icon: Icon, label, disabled }) => (
+        <SidebarMenuItem key={id}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === href && href !== '#'}
+            isActive={pathname === href}
             tooltip={label}
             disabled={disabled}
             aria-disabled={disabled}
