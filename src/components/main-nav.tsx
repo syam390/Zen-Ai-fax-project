@@ -24,24 +24,24 @@ const menuItems = [
   },
   {
     id: "referrals",
-    href: "/dashboard",
+    href: "/dashboard/referrals",
     icon: FileText,
     label: "Referrals",
     disabled: false,
   },
   {
     id: "analytics",
-    href: "#",
+    href: "/dashboard/analytics",
     icon: BarChart,
     label: "Analytics",
-    disabled: true,
+    disabled: false,
   },
   {
     id: "settings",
-    href: "#",
+    href: "/dashboard/settings",
     icon: Settings,
     label: "Settings",
-    disabled: true,
+    disabled: false,
   },
 ];
 
