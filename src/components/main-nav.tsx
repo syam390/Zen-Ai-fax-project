@@ -54,7 +54,7 @@ export function MainNav() {
         <SidebarMenuItem key={id}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === href}
+            isActive={pathname === href && !disabled}
             tooltip={label}
             disabled={disabled}
             aria-disabled={disabled}
