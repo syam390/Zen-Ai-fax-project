@@ -25,7 +25,7 @@ export default function DashboardLayout({
             <Link href="/dashboard" className="flex items-center gap-2 font-bold text-lg">
               <FileText />
               <span className="group-data-[collapsible=icon]:hidden">
-                ReferralFlow
+                Zen AI FAX
               </span>
             </Link>
           </div>

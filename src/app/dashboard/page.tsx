@@ -2,7 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatsCards } from "@/components/stats-cards";
 import { RecentReferrals } from "@/components/recent-referrals";
 import { FileUploadCard } from "@/components/file-upload-card";
-import { Activity, Bot, Clock, FileText } from "lucide-react";
+import { Activity, Bot, Clock, FileText, UploadCloud } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
