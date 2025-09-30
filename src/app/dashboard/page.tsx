@@ -26,7 +26,7 @@ export default function DashboardPage() {
         <StatsCards />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
           <div className="col-span-4">
-            <Tabs defaultValue="upload">
+            <Tabs defaultValue="upload" className="w-full">
               <TabsList>
                 <TabsTrigger value="upload">
                   <UploadCloud className="mr-2 h-4 w-4" />
@@ -40,7 +40,7 @@ export default function DashboardPage() {
               <TabsContent value="upload" className="pt-4">
                 <FileUploadCard />
               </TabsContent>
-              <TabsContent value="recent">
+              <TabsContent value="recent" className="pt-4">
                 <RecentReferrals />
               </TabsContent>
             </Tabs>

@@ -19,21 +19,25 @@ const menuItems = [
     href: "/dashboard",
     icon: Home,
     label: "Dashboard",
+    disabled: false,
   },
   {
-    href: "/referrals",
+    href: "/dashboard",
     icon: FileText,
     label: "Referrals",
+    disabled: false,
   },
   {
-    href: "/analytics",
+    href: "#",
     icon: BarChart,
     label: "Analytics",
+    disabled: true,
   },
   {
-    href: "/settings",
+    href: "#",
     icon: Settings,
     label: "Settings",
+    disabled: true,
   },
 ];
 
@@ -42,12 +46,14 @@ export function MainNav() {
 
   return (
     <SidebarMenu>
-      {menuItems.map(({ href, icon: Icon, label }) => (
-        <SidebarMenuItem key={href}>
+      {menuItems.map(({ href, icon: Icon, label, disabled }) => (
+        <SidebarMenuItem key={label}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === href}
+            isActive={pathname === href && href !== '#'}
             tooltip={label}
+            disabled={disabled}
+            aria-disabled={disabled}
           >
             <Link href={href}>
               <Icon />
