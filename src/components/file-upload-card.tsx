@@ -11,10 +11,10 @@ import {
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Bot, FileCheck2, Loader2, Send, UploadCloud } from "lucide-react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { processDocument } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useActionState } from "react";
 import { Progress } from "./ui/progress";
 import { Badge } from "./ui/badge";
 
@@ -44,7 +44,7 @@ export function FileUploadCard() {
   const formRef = useRef<HTMLFormElement>(null);
 
   const initialState = { success: false };
-  const [state, formAction] = useFormState(processDocument, initialState);
+  const [state, formAction] = useActionState(processDocument, initialState);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
