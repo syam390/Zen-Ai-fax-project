@@ -21,17 +21,17 @@ const menuItems = [
     label: "Dashboard",
   },
   {
-    href: "#",
+    href: "/referrals",
     icon: FileText,
     label: "Referrals",
   },
   {
-    href: "#",
+    href: "/analytics",
     icon: BarChart,
     label: "Analytics",
   },
   {
-    href: "#",
+    href: "/settings",
     icon: Settings,
     label: "Settings",
   },
