@@ -53,6 +53,7 @@ export async function processDocument(
     console.error(e);
     const errorMessage = e instanceof Error ? e.message : "An unknown error occurred.";
     return {
+      ...prevState,
       success: false,
       error: `AI processing failed: ${errorMessage}`,
     };
