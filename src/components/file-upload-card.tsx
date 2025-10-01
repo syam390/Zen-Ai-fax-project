@@ -12,9 +12,9 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Bot, FileCheck2, Loader2, Send, UploadCloud } from "lucide-react";
 import { useFormStatus } from "react-dom";
-import { processDocument } from "@/lib/actions";
+import { processDocument, submitToEpic } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect, useRef, useState, useActionState } from "react";
+import { useEffect, useRef, useState, useActionState, useTransition } from "react";
 import { Progress } from "./ui/progress";
 import { Badge } from "./ui/badge";
 
@@ -45,6 +45,7 @@ export function FileUploadCard() {
 
   const initialState = { success: false };
   const [state, formAction] = useActionState(processDocument, initialState);
+  const [isEpicPending, startEpicTransition] = useTransition();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -59,9 +60,25 @@ export function FileUploadCard() {
   };
 
   const handleEpicSubmit = () => {
-    toast({
-      title: "Submission Sent",
-      description: "Referral data has been sent to the EPIC FHIR API.",
+    if (!state.summary || !state.specialization) return;
+
+    startEpicTransition(async () => {
+      const result = await submitToEpic({
+        summary: state.summary!,
+        specialization: state.specialization!,
+      });
+      if (result.success) {
+        toast({
+          title: "Submission Sent",
+          description: "Referral data has been sent to the EPIC FHIR API.",
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Submission Error",
+          description: result.message,
+        });
+      }
     });
   };
 
@@ -148,8 +165,17 @@ export function FileUploadCard() {
         <CardFooter className="justify-between">
           <SubmitButton />
           {state.success && (
-            <Button variant="accent" onClick={handleEpicSubmit}>
-              <Send className="mr-2 h-4 w-4" /> Submit to EPIC
+             <Button variant="secondary" onClick={handleEpicSubmit} disabled={isEpicPending}>
+              {isEpicPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <Send className="mr-2 h-4 w-4" /> Submit to EPIC
+                </>
+              )}
             </Button>
           )}
         </CardFooter>
