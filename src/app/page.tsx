@@ -13,7 +13,7 @@ export default function Home() {
     {
       icon: <Bot className="h-10 w-10 text-primary" />,
       title: 'AI-Powered Field Extraction',
-      description: 'Leverage Azure Document Intelligence to automatically extract and interpret key referral fields.',
+      description: 'Leverage Genkit to automatically extract and interpret key referral fields.',
     },
     {
       icon: <Share2 className="h-10 w-10 text-primary" />,
@@ -37,9 +37,6 @@ export default function Home() {
           </Link>
           <div className="flex flex-1 items-center justify-end space-x-4">
             <nav className="flex items-center space-x-2">
-              <Button variant="ghost" asChild>
-                <Link href="/login">Login</Link>
-              </Button>
               <Button asChild>
                 <Link href="/dashboard">Get Started</Link>
               </Button>
