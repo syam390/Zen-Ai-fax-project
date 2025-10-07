@@ -35,7 +35,7 @@ import { useState } from 'react';
 import type { Referral } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useCollection } from '@/hooks/use-collection';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { format } from 'date-fns';
 
@@ -57,12 +57,26 @@ export function RecentReferrals() {
     setIsDialogOpen(true);
   };
 
-  const handleReprocess = (referralId: string) => {
-    toast({
-      title: 'Re-processing Referral',
-      description: `Referral ${referralId} has been sent for re-processing.`,
-    });
+  const handleReprocess = async (referralId: string) => {
+    try {
+      const referralRef = doc(db, 'referrals', referralId);
+      await updateDoc(referralRef, {
+        status: 'Pending',
+      });
+      toast({
+        title: 'Re-processing Initiated',
+        description: `Referral ${referralId} status has been set to Pending.`,
+      });
+    } catch (error) {
+      console.error('Failed to re-process referral', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to update referral status.',
+      });
+    }
   };
+
 
   return (
     <>
@@ -129,6 +143,7 @@ export function RecentReferrals() {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleReprocess(referral.id)}
+                            disabled={referral.status === 'Pending'}
                           >
                             Re-process
                           </DropdownMenuItem>

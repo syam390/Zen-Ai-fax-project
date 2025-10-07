@@ -1,9 +1,11 @@
+// src/components/dashboard-header.tsx
 import { UserNav } from "@/components/user-nav";
 import { SidebarTrigger } from "./ui/sidebar";
 import { Search } from "lucide-react";
 import { Input } from "./ui/input";
+import type { User } from 'firebase/auth';
 
-export function DashboardHeader() {
+export function DashboardHeader({ user }: { user: User }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
       <SidebarTrigger className="md:hidden" />
@@ -15,7 +17,7 @@ export function DashboardHeader() {
           className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
         />
       </div>
-      <UserNav />
+      <UserNav user={user} />
     </header>
   );
 }
