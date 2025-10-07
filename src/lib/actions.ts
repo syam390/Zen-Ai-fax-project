@@ -10,7 +10,13 @@ import {
 } from '@/ai/flows/interpret-referral-specialization';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import {
+  addDoc,
+  collection,
+  serverTimestamp,
+  doc,
+  updateDoc,
+} from 'firebase/firestore';
 import { db } from '@/firebase/server';
 
 const processDocumentSchema = z.object({
@@ -41,6 +47,7 @@ export async function processDocument(
   }
 
   const { fileContent } = validatedFields.data;
+  let newReferralRef;
 
   try {
     const [summary, specialization] = await Promise.all([
@@ -58,7 +65,7 @@ export async function processDocument(
     };
 
     const referralsCollection = collection(db, 'referrals');
-    const newReferralRef = await addDoc(referralsCollection, newReferral);
+    newReferralRef = await addDoc(referralsCollection, newReferral);
 
     const activityLogCollection = collection(db, 'activityLog');
     await addDoc(activityLogCollection, {
@@ -81,8 +88,17 @@ export async function processDocument(
     console.error(e);
     const errorMessage =
       e instanceof Error ? e.message : 'An unknown error occurred.';
+    
+    if (newReferralRef) {
+        // If referral was created but activity log failed, update status to Error
+        const referralRefToUpdate = doc(db, 'referrals', newReferralRef.id);
+        await updateDoc(referralRefToUpdate, {
+            status: 'Error',
+            summary: 'AI processing failed after initial creation.'
+        });
+    }
+
     return {
-      ...prevState,
       success: false,
       error: `AI processing failed: ${errorMessage}`,
     };
@@ -102,7 +118,6 @@ export async function submitToEpic(referralData: {
     // For this demo, we'll just log the data to the console.
     console.log('Submitting to EPIC:', JSON.stringify(referralData, null, 2));
 
-    const { doc, updateDoc } = await import('firebase/firestore/lite');
     const referralRef = doc(db, 'referrals', referralData.referralId);
     await updateDoc(referralRef, {
       status: 'Processed',
