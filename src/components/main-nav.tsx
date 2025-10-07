@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -17,16 +18,9 @@ import Link from "next/link";
 const menuItems = [
   {
     id: "dashboard",
-    href: "/dashboard",
+    href: "/",
     icon: Home,
     label: "Dashboard",
-    disabled: false,
-  },
-  {
-    id: "referrals",
-    href: "/dashboard/referrals",
-    icon: FileText,
-    label: "Referrals",
     disabled: false,
   },
   {

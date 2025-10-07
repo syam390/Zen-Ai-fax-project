@@ -1,117 +1,124 @@
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, FileText, Bot, Share2 } from 'lucide-react';
-import Link from 'next/link';
+
+'use client';
+import { StatsCards } from '@/components/stats-cards';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Activity, Bot, Clock, FileText, Loader2, UploadCloud } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { useCollection } from '@/hooks/use-collection';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { db } from '@/firebase';
+import type { Activity as ActivityType } from '@/lib/types';
+import { formatDistanceToNow } from 'date-fns';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RecentReferrals } from "@/components/recent-referrals";
+import { FileUploadCard } from "@/components/file-upload-card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function Home() {
-  const features = [
-    {
-      icon: <FileText className="h-10 w-10 text-primary" />,
-      title: 'Seamless Document Upload',
-      description: 'Easily upload fax documents in PDF or image format through our intuitive web interface.',
-    },
-    {
-      icon: <Bot className="h-10 w-10 text-primary" />,
-      title: 'AI-Powered Field Extraction',
-      description: 'Leverage Genkit to automatically extract and interpret key referral fields.',
-    },
-    {
-      icon: <Share2 className="h-10 w-10 text-primary" />,
-      title: 'Automated EMR Integration',
-      description: 'Submit extracted referral data directly to your EPIC FHIR API with a single click.',
-    },
-    {
-      icon: <CheckCircle className="h-10 w-10 text-primary" />,
-      title: 'Action & Error Logging',
-      description: 'Keep a detailed log of all actions and errors for transparent workflow monitoring and easy debugging.',
-    },
-  ];
+  const activityLogQuery = query(
+    collection(db, 'activityLog'),
+    orderBy('timestamp', 'desc'),
+    limit(10)
+  );
 
+  const { data: activityLog, loading } =
+    useCollection<ActivityType>(activityLogQuery);
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 items-center">
-          <Link href="/" className="mr-6 flex items-center space-x-2">
-            <FileText className="h-6 w-6 text-primary" />
-            <span className="font-bold inline-block">Zen AI FAX</span>
-          </Link>
-          <div className="flex flex-1 items-center justify-end space-x-4">
-            <nav className="flex items-center space-x-2">
-              <Button asChild>
-                <Link href="/dashboard">Get Started</Link>
-              </Button>
-            </nav>
-          </div>
+    <ScrollArea className="h-full">
+      <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+        <div className="flex items-center justify-between space-y-2">
+          <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
         </div>
-      </header>
+        <StatsCards />
 
-      <main className="flex-1">
-        <section className="w-full py-20 md:py-32 lg:py-40">
-          <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                    Automate Your Fax Referral Workflow
-                  </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    Zen AI FAX uses AI to extract data from faxed referrals, saving you time and reducing manual errors.
-                  </p>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+           <div className="col-span-full">
+             <Tabs defaultValue="upload" className="w-full">
+               <TabsList>
+                 <TabsTrigger value="upload">
+                   <UploadCloud className="mr-2 h-4 w-4" />
+                   New Referral
+                 </TabsTrigger>
+                 <TabsTrigger value="recent">
+                   <FileText className="mr-2 h-4 w-4" />
+                   Recent Referrals
+                 </TabsTrigger>
+               </TabsList>
+               <TabsContent value="upload" className="pt-4">
+                 <FileUploadCard />
+               </TabsContent>
+               <TabsContent value="recent" className="pt-4">
+                 <RecentReferrals />
+               </TabsContent>
+             </Tabs>
+           </div>
+        </div>
+
+        <div className="grid gap-4 pt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Activity className="mr-2" />
+                Recent Activity
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="flex justify-center items-center h-48">
+                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                 </div>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button size="lg" asChild>
-                    <Link href="/dashboard">Upload a Document</Link>
-                  </Button>
-                  <Button size="lg" variant="outline">
-                    Learn More
-                  </Button>
-                </div>
-              </div>
-              <div className="flex items-center justify-center">
-                <FileText className="h-48 w-48 text-primary/10" strokeWidth={0.5} />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-muted">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Features Designed for Efficiency</h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Our cloud-based tool is packed with features to streamline your referral process from start to finish.
-                </p>
-              </div>
-            </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:max-w-none lg:grid-cols-4 mt-12">
-              {features.map((feature, index) => (
-                <Card key={index} className="h-full">
-                  <CardHeader>
-                    {feature.icon}
-                    <CardTitle className="mt-4">{feature.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">{feature.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 Zen AI FAX. All rights reserved.</p>
-        <nav className="sm:ml-auto flex gap-4 sm:gap-6">
-          <Link href="#" className="text-xs hover:underline underline-offset-4">
-            Terms of Service
-          </Link>
-          <Link href="#" className="text-xs hover:underline underline-offset-4">
-            Privacy
-          </Link>
-        </nav>
-      </footer>
-    </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Action</TableHead>
+                      <TableHead className="text-right">Time</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {activityLog.map((activity) => (
+                      <TableRow key={activity.id}>
+                        <TableCell>
+                          <div className="font-medium flex items-center">
+                            {activity.action.includes('AI') ? (
+                              <Bot className="h-4 w-4 mr-2 text-muted-foreground" />
+                            ) : (
+                              <Clock className="h-4 w-4 mr-2 text-muted-foreground" />
+                            )}
+                            {activity.action}
+                          </div>
+                          <div className="text-sm text-muted-foreground pl-6">
+                            {activity.details}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right text-muted-foreground text-xs">
+                          {activity.timestamp
+                            ? `${formatDistanceToNow(
+                                activity.timestamp.toDate()
+                              )} ago`
+                            : 'N/A'}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </ScrollArea>
   );
 }
