@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   Card,
@@ -7,16 +7,22 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
-import { Bot, FileCheck2, Loader2, Send, UploadCloud } from "lucide-react";
-import { useFormStatus } from "react-dom";
-import { processDocument, submitToEpic } from "@/lib/actions";
-import { useToast } from "@/hooks/use-toast";
-import { useEffect, useRef, useState, useActionState, useTransition } from "react";
-import { Progress } from "./ui/progress";
-import { Badge } from "./ui/badge";
+} from '@/components/ui/card';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Bot, FileCheck2, Loader2, Send, UploadCloud } from 'lucide-react';
+import { useFormStatus } from 'react-dom';
+import { processDocument, submitToEpic } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useActionState,
+  useTransition,
+} from 'react';
+import { Progress } from './ui/progress';
+import { Badge } from './ui/badge';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -40,7 +46,7 @@ function SubmitButton() {
 export function FileUploadCard() {
   const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
-  const [fileContent, setFileContent] = useState<string>("");
+  const [fileContent, setFileContent] = useState<string>('');
   const formRef = useRef<HTMLFormElement>(null);
 
   const initialState = { success: false };
@@ -66,16 +72,17 @@ export function FileUploadCard() {
       const result = await submitToEpic({
         summary: state.summary!,
         specialization: state.specialization!,
+        referralId: state.referralId,
       });
       if (result.success) {
         toast({
-          title: "Submission Sent",
-          description: "Referral data has been sent to the EPIC FHIR API.",
+          title: 'Submission Sent',
+          description: 'Referral data has been sent to the EPIC FHIR API.',
         });
       } else {
         toast({
-          variant: "destructive",
-          title: "Submission Error",
+          variant: 'destructive',
+          title: 'Submission Error',
           description: result.message,
         });
       }
@@ -85,8 +92,8 @@ export function FileUploadCard() {
   useEffect(() => {
     if (state.error) {
       toast({
-        variant: "destructive",
-        title: "Processing Error",
+        variant: 'destructive',
+        title: 'Processing Error',
         description: state.error,
       });
     }
@@ -107,7 +114,7 @@ export function FileUploadCard() {
             <UploadCloud className="h-10 w-10 text-muted-foreground" />
             <div className="flex-1 space-y-1">
               <p className="text-sm font-medium leading-none">
-                {file ? file.name : "Click to select a file"}
+                {file ? file.name : 'Click to select a file'}
               </p>
               <p className="text-sm text-muted-foreground">
                 Text files are recommended for this demo.
@@ -119,11 +126,12 @@ export function FileUploadCard() {
               className="sr-only"
               onChange={handleFileChange}
               accept=".txt,.pdf"
+              name="file"
             />
             <Button
               type="button"
               variant="outline"
-              onClick={() => document.getElementById("file-upload")?.click()}
+              onClick={() => document.getElementById('file-upload')?.click()}
             >
               Browse
             </Button>
@@ -165,7 +173,11 @@ export function FileUploadCard() {
         <CardFooter className="justify-between">
           <SubmitButton />
           {state.success && (
-             <Button variant="secondary" onClick={handleEpicSubmit} disabled={isEpicPending}>
+            <Button
+              variant="secondary"
+              onClick={handleEpicSubmit}
+              disabled={isEpicPending}
+            >
               {isEpicPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

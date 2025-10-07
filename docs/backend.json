@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "Referral": {
+      "title": "Referral",
+      "description": "Represents a medical referral document.",
+      "type": "object",
+      "properties": {
+        "patientName": {
+          "type": "string",
+          "description": "The name of the patient being referred."
+        },
+        "referringDoctor": {
+          "type": "string",
+          "description": "The name of the doctor who made the referral."
+        },
+        "specialist": {
+          "type": "string",
+          "description": "The specialist or department the patient is referred to."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the referral was created."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Processed", "Error"],
+          "description": "The current status of the referral."
+        },
+        "summary": {
+          "type": "string",
+          "description": "AI-generated summary of the referral document."
+        }
+      },
+      "required": ["patientName", "referringDoctor", "specialist", "createdAt", "status"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Represents a log entry for an action taken in the system.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "The type of action performed (e.g., 'Document Uploaded', 'AI Analysis Complete')."
+        },
+        "details": {
+          "type": "string",
+          "description": "Specific details about the action."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the activity occurred."
+        },
+        "referralId": {
+          "type": "string",
+          "description": "The ID of the referral this activity is associated with."
+        }
+      },
+      "required": ["action", "details", "timestamp"]
+    }
+  },
+  "auth": {
+    "providers": []
+  },
+  "firestore": {
+    "/referrals/{referralId}": {
+      "schema": {
+        "$ref": "#/entities/Referral"
+      },
+      "description": "Stores individual referral documents."
+    },
+    "/activityLog/{activityId}": {
+      "schema": {
+        "$ref": "#/entities/Activity"
+      },
+      "description": "Stores the activity log for the application."
+    }
+  }
+}

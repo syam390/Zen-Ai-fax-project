@@ -1,19 +1,20 @@
-"use server";
+'use server';
 
 import {
   summarizeReferralDocument,
   SummarizeReferralDocumentOutput,
-} from "@/ai/flows/summarize-referral-document";
+} from '@/ai/flows/summarize-referral-document';
 import {
   interpretReferralSpecialization,
   InterpretReferralSpecializationOutput,
-} from "@/ai/flows/interpret-referral-specialization";
-import { z } from "zod";
-import { activityLog, referrals } from "./data";
-import { revalidatePath } from "next/cache";
+} from '@/ai/flows/interpret-referral-specialization';
+import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/firebase/server';
 
 const processDocumentSchema = z.object({
-  fileContent: z.string().min(10, "File content is too short."),
+  fileContent: z.string().min(10, 'File content is too short.'),
 });
 
 type State = {
@@ -21,6 +22,7 @@ type State = {
   specialization?: InterpretReferralSpecializationOutput;
   error?: string;
   success: boolean;
+  referralId?: string;
 };
 
 export async function processDocument(
@@ -28,7 +30,7 @@ export async function processDocument(
   formData: FormData
 ): Promise<State> {
   const validatedFields = processDocumentSchema.safeParse({
-    fileContent: formData.get("fileContent"),
+    fileContent: formData.get('fileContent'),
   });
 
   if (!validatedFields.success) {
@@ -46,36 +48,39 @@ export async function processDocument(
       interpretReferralSpecialization({ documentContent: fileContent }),
     ]);
 
-    // Add to recent referrals
-    const newReferralId = `REF${String(referrals.length + 1).padStart(3, '0')}`;
-    referrals.unshift({
-        id: newReferralId,
-        patientName: "New Patient", // Placeholder, could be extracted by AI
-        referringDoctor: "Dr. Upload", // Placeholder
-        specialist: specialization.specialization,
-        date: new Date().toISOString().split('T')[0],
-        status: "Pending",
-    });
+    const newReferral = {
+      patientName: 'New Patient', // Placeholder, could be extracted by AI
+      referringDoctor: 'Dr. Upload', // Placeholder
+      specialist: specialization.specialization,
+      createdAt: serverTimestamp(),
+      status: 'Pending',
+      summary: summary.summary,
+    };
 
-    activityLog.unshift({
-      id: `ACT${activityLog.length + 1}`,
-      action: "AI Analysis Complete",
+    const referralsCollection = collection(db, 'referrals');
+    const newReferralRef = await addDoc(referralsCollection, newReferral);
+
+    const activityLogCollection = collection(db, 'activityLog');
+    await addDoc(activityLogCollection, {
+      action: 'AI Analysis Complete',
       details: `Referral processed for ${specialization.specialization}`,
-      timestamp: "Just now",
+      timestamp: serverTimestamp(),
+      referralId: newReferralRef.id,
     });
 
-    revalidatePath("/dashboard/referrals");
-    revalidatePath("/dashboard");
-
+    revalidatePath('/dashboard/referrals');
+    revalidatePath('/dashboard');
 
     return {
       summary,
       specialization,
       success: true,
+      referralId: newReferralRef.id,
     };
   } catch (e) {
     console.error(e);
-    const errorMessage = e instanceof Error ? e.message : "An unknown error occurred.";
+    const errorMessage =
+      e instanceof Error ? e.message : 'An unknown error occurred.';
     return {
       ...prevState,
       success: false,
@@ -87,34 +92,41 @@ export async function processDocument(
 export async function submitToEpic(referralData: {
   summary: SummarizeReferralDocumentOutput;
   specialization: InterpretReferralSpecializationOutput;
+  referralId?: string;
 }) {
   try {
+    if (!referralData.referralId) {
+      throw new Error('Referral ID is missing.');
+    }
     // In a real application, you would make an API call to EPIC here.
     // For this demo, we'll just log the data to the console.
-    console.log("Submitting to EPIC:", JSON.stringify(referralData, null, 2));
+    console.log('Submitting to EPIC:', JSON.stringify(referralData, null, 2));
 
-    // Update the status of the most recent referral
-    const recentReferral = referrals[0];
-    if (recentReferral) {
-        recentReferral.status = "Processed";
-    }
-
-    activityLog.unshift({
-        id: `ACT${activityLog.length + 1}`,
-        action: "Submitted to EPIC",
-        details: `Referral ID ${recentReferral?.id || 'N/A'}`,
-        timestamp: "Just now",
+    const { doc, updateDoc } = await import('firebase/firestore/lite');
+    const referralRef = doc(db, 'referrals', referralData.referralId);
+    await updateDoc(referralRef, {
+      status: 'Processed',
     });
-    
-    revalidatePath("/dashboard/referrals");
-    revalidatePath("/dashboard");
 
-    return { success: true, message: "Data submitted to EPIC successfully." };
+    const activityLogCollection = collection(db, 'activityLog');
+    await addDoc(activityLogCollection, {
+      action: 'Submitted to EPIC',
+      details: `Referral ID ${referralData.referralId}`,
+      timestamp: serverTimestamp(),
+      referralId: referralData.referralId,
+    });
+
+    revalidatePath('/dashboard/referrals');
+    revalidatePath('/dashboard');
+
+    return { success: true, message: 'Data submitted to EPIC successfully.' };
   } catch (error) {
-    console.error("Failed to submit to EPIC", error);
+    console.error('Failed to submit to EPIC', error);
+    const errorMessage =
+      error instanceof Error ? error.message : 'An unknown error occurred.';
     return {
       success: false,
-      message: "Failed to submit data to EPIC.",
+      message: `Failed to submit data to EPIC: ${errorMessage}`,
     };
   }
 }
