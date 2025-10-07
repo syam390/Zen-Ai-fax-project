@@ -1,5 +1,4 @@
-// src/app/dashboard/layout.tsx
-'use client';
+
 import { DashboardHeader } from "@/components/dashboard-header";
 import { MainNav } from "@/components/main-nav";
 import {
@@ -18,7 +17,6 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-
   return (
     <SidebarProvider>
       <Sidebar>
