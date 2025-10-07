@@ -13,7 +13,7 @@ import { revalidatePath } from 'next/cache';
 import {
   addDoc,
   collection,
-  serverTimestamp,
+  Timestamp,
   doc,
   updateDoc,
 } from 'firebase/firestore';
@@ -59,7 +59,7 @@ export async function processDocument(
       patientName: 'New Patient', // Placeholder, could be extracted by AI
       referringDoctor: 'Dr. Upload', // Placeholder
       specialist: specialization.specialization,
-      createdAt: serverTimestamp(),
+      createdAt: Timestamp.now(),
       status: 'Pending',
       summary: summary.summary,
     };
@@ -71,12 +71,11 @@ export async function processDocument(
     await addDoc(activityLogCollection, {
       action: 'AI Analysis Complete',
       details: `Referral processed for ${specialization.specialization}`,
-      timestamp: serverTimestamp(),
+      timestamp: Timestamp.now(),
       referralId: newReferralRef.id,
     });
 
-    revalidatePath('/dashboard/referrals');
-    revalidatePath('/dashboard');
+    revalidatePath('/');
 
     return {
       summary,
@@ -127,12 +126,11 @@ export async function submitToEpic(referralData: {
     await addDoc(activityLogCollection, {
       action: 'Submitted to EPIC',
       details: `Referral ID ${referralData.referralId}`,
-      timestamp: serverTimestamp(),
+      timestamp: Timestamp.now(),
       referralId: referralData.referralId,
     });
 
-    revalidatePath('/dashboard/referrals');
-    revalidatePath('/dashboard');
+    revalidatePath('/');
 
     return { success: true, message: 'Data submitted to EPIC successfully.' };
   } catch (error) {
