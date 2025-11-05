@@ -15,25 +15,27 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useCollection } from '@/hooks/use-collection';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
-import { db } from '@/firebase';
 import type { Activity as ActivityType } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RecentReferrals } from "@/components/recent-referrals";
 import { FileUploadCard } from "@/components/file-upload-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { activityLog as mockActivityLog } from '@/lib/data';
+import { useState, useEffect } from 'react';
 
 export default function Home() {
-  const activityLogQuery = query(
-    collection(db, 'activityLog'),
-    orderBy('timestamp', 'desc'),
-    limit(10)
-  );
+  const [activityLog, setActivityLog] = useState<ActivityType[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const { data: activityLog, loading } =
-    useCollection<ActivityType>(activityLogQuery);
+  useEffect(() => {
+    // Simulate fetching data
+    setTimeout(() => {
+      setActivityLog(mockActivityLog);
+      setLoading(false);
+    }, 1000);
+  }, []);
+
   return (
     <ScrollArea className="h-full">
       <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -104,7 +106,7 @@ export default function Home() {
                         <TableCell className="text-right text-muted-foreground text-xs">
                           {activity.timestamp
                             ? `${formatDistanceToNow(
-                                activity.timestamp.toDate()
+                                activity.timestamp
                               )} ago`
                             : 'N/A'}
                         </TableCell>

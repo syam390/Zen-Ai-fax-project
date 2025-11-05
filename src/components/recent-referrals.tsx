@@ -31,13 +31,11 @@ import {
   DialogTitle,
   DialogDescription,
 } from './ui/dialog';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Referral } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { useCollection } from '@/hooks/use-collection';
-import { collection, query, orderBy, doc, updateDoc } from 'firebase/firestore';
-import { db } from '@/firebase';
 import { format } from 'date-fns';
+import { referrals as mockReferrals } from '@/lib/data';
 
 export function RecentReferrals() {
   const [selectedReferral, setSelectedReferral] = useState<Referral | null>(
@@ -46,35 +44,27 @@ export function RecentReferrals() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
 
-  const referralsQuery = query(
-    collection(db, 'referrals'),
-    orderBy('createdAt', 'desc')
-  );
-  const { data: referrals, loading } = useCollection<Referral>(referralsQuery);
+  const [referrals, setReferrals] = useState<Referral[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate fetching data
+    setTimeout(() => {
+      setReferrals(mockReferrals);
+      setLoading(false);
+    }, 500);
+  }, []);
 
   const handleViewDetails = (referral: Referral) => {
     setSelectedReferral(referral);
     setIsDialogOpen(true);
   };
 
-  const handleReprocess = async (referralId: string) => {
-    try {
-      const referralRef = doc(db, 'referrals', referralId);
-      await updateDoc(referralRef, {
-        status: 'Pending',
-      });
-      toast({
-        title: 'Re-processing Initiated',
-        description: `Referral ${referralId} status has been set to Pending.`,
-      });
-    } catch (error) {
-      console.error('Failed to re-process referral', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to update referral status.',
-      });
-    }
+  const handleReprocess = (referralId: string) => {
+    toast({
+      title: 'Re-processing Initiated',
+      description: `Mock re-processing started for referral ${referralId}.`,
+    });
   };
 
 
@@ -120,7 +110,7 @@ export function RecentReferrals() {
                     </TableCell>
                     <TableCell>
                       {referral.createdAt
-                        ? format(referral.createdAt.toDate(), 'yyyy-MM-dd')
+                        ? format(referral.createdAt, 'yyyy-MM-dd')
                         : 'N/A'}
                     </TableCell>
                     <TableCell>
@@ -190,7 +180,7 @@ export function RecentReferrals() {
                 <span className="text-muted-foreground">Date:</span>
                 <span className="font-medium">
                   {selectedReferral.createdAt
-                    ? format(selectedReferral.createdAt.toDate(), 'PPP')
+                    ? format(selectedReferral.createdAt, 'PPP')
                     : 'N/A'}
                 </span>
               </div>

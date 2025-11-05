@@ -11,24 +11,15 @@ import {
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Bot, FileCheck2, Loader2, Send, UploadCloud } from 'lucide-react';
-import { useFormStatus } from 'react-dom';
-import { processDocument, submitToEpic } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import {
-  useEffect,
-  useRef,
-  useState,
-  useActionState,
-  useTransition,
-} from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { Progress } from './ui/progress';
 import { Badge } from './ui/badge';
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
+function SubmitButton({ isPending }: { isPending: boolean }) {
   return (
-    <Button type="submit" disabled={pending}>
-      {pending ? (
+    <Button type="submit" disabled={isPending}>
+      {isPending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Processing...
@@ -46,63 +37,68 @@ function SubmitButton() {
 export function FileUploadCard() {
   const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
-  const [fileContent, setFileContent] = useState<string>('');
   const formRef = useRef<HTMLFormElement>(null);
-
-  const initialState = { success: false };
-  const [state, formAction] = useActionState(processDocument, initialState);
+  const [isProcessing, startProcessingTransition] = useTransition();
   const [isEpicPending, startEpicTransition] = useTransition();
+  const [analysisResult, setAnalysisResult] = useState<{
+    summary: string,
+    specialization: string,
+    confidenceLevel: number
+  } | null>(null);
+
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
       setFile(selectedFile);
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setFileContent(event.target?.result as string);
-      };
-      reader.readAsText(selectedFile);
+      setAnalysisResult(null); // Reset analysis on new file
     }
   };
 
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!file) {
+      toast({
+        variant: 'destructive',
+        title: 'No File Selected',
+        description: 'Please select a file to upload.',
+      });
+      return;
+    }
+    startProcessingTransition(() => {
+      // Simulate AI processing
+      setTimeout(() => {
+        setAnalysisResult({
+          summary: 'This is a mock AI-generated summary of the referral document. Key details about the patient and their condition would be listed here.',
+          specialization: 'Cardiology',
+          confidenceLevel: 0.95
+        });
+        toast({
+          title: 'Processing Complete',
+          description: 'Mock AI analysis has finished.',
+        });
+      }, 1500);
+    });
+  }
+
   const handleEpicSubmit = () => {
-    if (!state.summary || !state.specialization) return;
+    if (!analysisResult) return;
 
     startEpicTransition(async () => {
-      const result = await submitToEpic({
-        summary: state.summary!,
-        specialization: state.specialization!,
-        referralId: state.referralId,
-      });
-      if (result.success) {
+       // Simulate EPIC submission
+       setTimeout(() => {
         toast({
           title: 'Submission Sent',
-          description: 'Referral data has been sent to the EPIC FHIR API.',
+          description: 'Mock referral data has been sent to the EPIC FHIR API.',
         });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Submission Error',
-          description: result.message,
-        });
-      }
+      }, 1000);
     });
   };
 
-  useEffect(() => {
-    if (state.error) {
-      toast({
-        variant: 'destructive',
-        title: 'Processing Error',
-        description: state.error,
-      });
-    }
-  }, [state, toast]);
 
   return (
     <Card>
-      <form ref={formRef} action={formAction}>
-        <input type="hidden" name="fileContent" value={fileContent} />
+      <form ref={formRef} onSubmit={handleFormSubmit}>
         <CardHeader>
           <CardTitle>Upload Referral Document</CardTitle>
           <CardDescription>
@@ -137,7 +133,14 @@ export function FileUploadCard() {
             </Button>
           </div>
 
-          {state.success && state.summary && state.specialization && (
+          { (isProcessing && !analysisResult) && (
+             <div className="flex items-center text-sm text-muted-foreground">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                AI is analyzing the document...
+             </div>
+          )}
+
+          {analysisResult && (
             <div className="space-y-4 rounded-md border border-green-500/50 bg-green-50/50 dark:bg-green-900/10 p-4">
               <h3 className="font-semibold flex items-center text-green-700 dark:text-green-400">
                 <FileCheck2 className="mr-2" />
@@ -146,7 +149,7 @@ export function FileUploadCard() {
               <div className="space-y-2">
                 <h4 className="font-medium text-sm">Summary</h4>
                 <p className="text-sm text-muted-foreground">
-                  {state.summary.summary}
+                  {analysisResult.summary}
                 </p>
               </div>
               <div className="space-y-2">
@@ -154,15 +157,15 @@ export function FileUploadCard() {
                   Interpreted Specialization
                 </h4>
                 <div className="flex items-center gap-2">
-                  <Badge>{state.specialization.specialization}</Badge>
+                  <Badge>{analysisResult.specialization}</Badge>
                   <div className="flex items-center gap-1 text-sm text-muted-foreground">
                     Confidence:
                     <Progress
-                      value={state.specialization.confidenceLevel * 100}
+                      value={analysisResult.confidenceLevel * 100}
                       className="w-24 h-2"
                     />
                     <span>
-                      {Math.round(state.specialization.confidenceLevel * 100)}%
+                      {Math.round(analysisResult.confidenceLevel * 100)}%
                     </span>
                   </div>
                 </div>
@@ -171,8 +174,8 @@ export function FileUploadCard() {
           )}
         </CardContent>
         <CardFooter className="justify-between">
-          <SubmitButton />
-          {state.success && (
+          <SubmitButton isPending={isProcessing} />
+          {analysisResult && (
             <Button
               variant="secondary"
               onClick={handleEpicSubmit}

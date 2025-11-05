@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
-import { FirebaseProvider } from '@/firebase/provider';
 import { DashboardHeader } from '@/components/dashboard-header';
 import { MainNav } from '@/components/main-nav';
 import {
@@ -42,7 +41,6 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
-        <FirebaseProvider>
           <SidebarProvider>
             <Sidebar>
               <SidebarHeader>
@@ -66,7 +64,6 @@ export default function RootLayout({
             </SidebarInset>
           </SidebarProvider>
           <Toaster />
-        </FirebaseProvider>
       </body>
     </html>
   );
